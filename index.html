@@ -555,15 +555,10 @@ const FS = {
       vec3 L = normalize(vec3(-0.45, 0.6, 0.9));
       vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
       col *= 0.9 + 0.12 * dot(n, L);
-      // Clear coat: a hard little specular, and a studio softbox reflected in the gloss, bent by the surface.
+      // Clear coat: a hard little specular where the surface curves. (A reflected studio softbox used to sit here too,
+      // but on a flat fresh coat it showed as a fixed pale box in the corner.)
       float wet = 1.0 - dry;
       col += vec3(pow(max(dot(n, H), 0.0), 140.0) * 0.75 * wet);
-      vec2 r = vUv + n.xy * 0.55;
-      vec2 bx = abs(r - vec2(0.24, 0.82)) - vec2(0.15, 0.06);
-      float box = 1.0 - smoothstep(0.0, 0.012, length(max(bx, 0.0)) - 0.025);
-      float by = (r.y - 0.1 - 0.05 * r.x) / 0.025;
-      float bar = exp(-by * by) * smoothstep(0.1, 0.4, r.x) * (1.0 - smoothstep(0.6, 0.95, r.x));
-      col += vec3(box * 0.05 + bar * 0.025) * (0.35 + 0.65 * cover) * wet;
       float band = (vUv.x * 0.55 + (1.0 - vUv.y)) - (fract(time * 0.022) * 2.8 - 0.7);
       col += vec3(exp(-band * band / 0.02) * 0.06) * wet;
       // Shimmer: a few flakes in the lacquer catch the light now and then.
